@@ -171,14 +171,14 @@ def _config_input(label: str, input_id: str, value: float | int, step: str = "an
 
 
 app = Dash(__name__)
-app.title = "Calculadora Laboral"
+app.title = "Calculadora Laboral Colombia"
 
 app.layout = html.Div(
     style={"maxWidth": "920px", "margin": "30px auto", "fontFamily": "Segoe UI, sans-serif"},
     children=[
         dcc.Store(id="current-config-store", data=CURRENT_FORM_VALUES),
         dcc.Store(id="baseline-config-store", data=BASELINE_FORM_VALUES),
-        html.H2("Calculadora Laboral Colombia - MVP"),
+            html.H2("Calculadora Laboral Colombia"),
         html.Div(
             style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "12px"},
             children=[
