@@ -363,6 +363,21 @@ app.layout = html.Div(
             data=[],
             style_table={"marginTop": "10px"},
             style_cell={"textAlign": "left"},
+            style_data_conditional=[
+                {
+                    "if": {
+                        "filter_query": '{concept} = "Seguridad Social" || {concept} = "Parafiscales" || {concept} = "Prestaciones Sociales (Provisión)"'
+                    },
+                    "fontWeight": "bold",
+                    "backgroundColor": "#e8eaf6",
+                    "color": "#1a237e",
+                },
+                {
+                    "if": {"filter_query": '{concept} = "TOTAL MENSUAL"'},
+                    "fontWeight": "bold",
+                    "backgroundColor": "#e8f5e9",
+                },
+            ],
         ),
     ],
 )
@@ -517,22 +532,46 @@ def on_calculate(n_clicks: int, salary: int, salary_type: str, risk_level: int):
         ]
     )
 
-    rows = [
-        {"concept": "Salario base", "value": _money(result.base_salary)},
-        {"concept": "Subsidio transporte", "value": _money(result.transport_subsidy)},
-        {"concept": "Salud empresa" + (" (EXENTO Art.114-1 ET)" if result.social_security.get("health_exempt") else ""), "value": _money(result.social_security["health"])},
+    def _row(concept: str, amount: int | float) -> dict | None:
+        return {"concept": concept, "value": _money(amount)} if amount else None
 
-        {"concept": "Pension empresa", "value": _money(result.social_security["pension"])},
-        {"concept": "ARL", "value": _money(result.social_security["arl"])},
-        {"concept": "SENA" + (" (EXENTO Art.114-1 ET)" if result.parafiscales.get("sena_icbf_exempt") else ""), "value": _money(result.parafiscales["sena"])},
-        {"concept": "ICBF" + (" (EXENTO Art.114-1 ET)" if result.parafiscales.get("sena_icbf_exempt") else ""), "value": _money(result.parafiscales["icbf"])},
-        {"concept": "Caja compensacion", "value": _money(result.parafiscales["compensation_fund"])},
-        {"concept": "Prima (provision)", "value": _money(result.benefits.get("prima", 0))},
-        {"concept": "Cesantias (provision)", "value": _money(result.benefits.get("cesantias", 0))},
-        {"concept": "Interes cesantias (provision)", "value": _money(result.benefits.get("cesantias_interest", 0))},
-        {"concept": "Vacaciones (provision)", "value": _money(result.benefits.get("vacations", 0))},
-        {"concept": "TOTAL MENSUAL", "value": _money(result.monthly_total_cost)},
+    security_items = [
+        _row("Salud empresa" + (" (EXENTO Art.114-1 ET)" if result.social_security.get("health_exempt") else ""), result.social_security["health"]),
+        _row("Pension empresa", result.social_security["pension"]),
+        _row("ARL", result.social_security["arl"]),
     ]
+    security_items = [r for r in security_items if r]
+
+    parafiscales_items = [
+        _row("SENA" + (" (EXENTO Art.114-1 ET)" if result.parafiscales.get("sena_icbf_exempt") else ""), result.parafiscales["sena"]),
+        _row("ICBF" + (" (EXENTO Art.114-1 ET)" if result.parafiscales.get("sena_icbf_exempt") else ""), result.parafiscales["icbf"]),
+        _row("Caja compensacion", result.parafiscales["compensation_fund"]),
+    ]
+    parafiscales_items = [r for r in parafiscales_items if r]
+
+    benefits_items = [
+        _row("Prima", result.benefits.get("prima", 0)),
+        _row("Cesantias", result.benefits.get("cesantias", 0)),
+        _row("Interes cesantias", result.benefits.get("cesantias_interest", 0)),
+        _row("Vacaciones", result.benefits.get("vacations", 0)),
+    ]
+    benefits_items = [r for r in benefits_items if r]
+
+    rows = []
+    if result.base_salary:
+        rows.append({"concept": "Salario base", "value": _money(result.base_salary)})
+    if result.transport_subsidy:
+        rows.append({"concept": "Subsidio transporte", "value": _money(result.transport_subsidy)})
+    if security_items:
+        rows.append({"concept": "Seguridad Social", "value": ""})
+        rows.extend(security_items)
+    if parafiscales_items:
+        rows.append({"concept": "Parafiscales", "value": ""})
+        rows.extend(parafiscales_items)
+    if benefits_items:
+        rows.append({"concept": "Prestaciones Sociales (Provisión)", "value": ""})
+        rows.extend(benefits_items)
+    rows.append({"concept": "TOTAL MENSUAL", "value": _money(result.monthly_total_cost)})
 
     return "", summary, rows
 
