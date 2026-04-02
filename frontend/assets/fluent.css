@@ -1,0 +1,492 @@
+/* ═══════════════════════════════════════════════════════
+   Fluent 2 Design System – Calculadora Laboral Colombia
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Design tokens ── */
+:root {
+  --fl-font: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Backgrounds */
+  --fl-bg:            #F0F0F0;
+  --fl-surface:       #FFFFFF;
+  --fl-surface-alt:   #FAFAFA;
+
+  /* Brand */
+  --fl-brand:         #0F6CBD;
+  --fl-brand-hover:   #115EA3;
+  --fl-brand-pressed: #0E4775;
+  --fl-brand-light:   #EBF3FC;
+  --fl-brand-border:  #B4D6F7;
+
+  /* Text */
+  --fl-text-1:        #242424;
+  --fl-text-2:        #616161;
+  --fl-text-disabled: #ADADAD;
+
+  /* Semantic */
+  --fl-success:       #107C10;
+  --fl-success-bg:    #F1FAF1;
+  --fl-success-border:#A7D7A8;
+  --fl-warning:       #BC4B09;
+  --fl-warning-bg:    #FFF4CE;
+  --fl-error:         #C50F1F;
+  --fl-error-bg:      #FDF3F4;
+
+  /* Borders */
+  --fl-border:        #E0E0E0;
+  --fl-border-2:      #D1D1D1;
+
+  /* Elevation shadows */
+  --fl-shadow-2: 0 1px 2px rgba(0,0,0,0.12), 0 0 2px rgba(0,0,0,0.08);
+  --fl-shadow-4: 0 2px 4px rgba(0,0,0,0.12), 0 0 2px rgba(0,0,0,0.08);
+  --fl-shadow-8: 0 4px 8px rgba(0,0,0,0.14), 0 0 2px rgba(0,0,0,0.08);
+
+  /* Radius */
+  --fl-r-s: 4px;
+  --fl-r-m: 8px;
+  --fl-r-l: 12px;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fl-bg);
+  color: var(--fl-text-1);
+  font-family: var(--fl-font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Page shell ── */
+.fl-page {
+  min-height: 100vh;
+  background: var(--fl-bg);
+}
+
+/* ══════════════════════════════════
+   HEADER
+══════════════════════════════════ */
+.fl-header {
+  background: var(--fl-brand);
+  color: #fff;
+  height: 48px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: var(--fl-shadow-4);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.fl-header-icon {
+  font-size: 20px;
+  line-height: 1;
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+
+.fl-header-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.fl-header-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255,255,255,0.3);
+  flex-shrink: 0;
+}
+
+.fl-header-subtitle {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.78;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════
+   CONTENT WRAPPER
+══════════════════════════════════ */
+.fl-content {
+  max-width: 900px;
+  margin: 28px auto 48px;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ══════════════════════════════════
+   CARD
+══════════════════════════════════ */
+.fl-card {
+  background: var(--fl-surface);
+  border: 1px solid var(--fl-border);
+  border-radius: var(--fl-r-m);
+  padding: 24px;
+  box-shadow: var(--fl-shadow-4);
+}
+
+.fl-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fl-text-1);
+  margin: 0 0 18px 0;
+  letter-spacing: -0.01em;
+}
+
+.fl-card-subtitle {
+  font-size: 12px;
+  color: var(--fl-text-2);
+  margin: -14px 0 16px 0;
+  line-height: 1.6;
+}
+
+/* ══════════════════════════════════
+   FORM FIELDS
+══════════════════════════════════ */
+.fl-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.fl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fl-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fl-text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Number input */
+.fl-input {
+  height: 36px !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--fl-border-2) !important;
+  border-radius: var(--fl-r-s) !important;
+  font-family: var(--fl-font) !important;
+  font-size: 14px !important;
+  color: var(--fl-text-1) !important;
+  background: var(--fl-surface) !important;
+  width: 100% !important;
+  outline: none !important;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.fl-input:hover {
+  border-color: #8A8A8A !important;
+}
+
+.fl-input:focus {
+  border-color: var(--fl-brand) !important;
+  box-shadow: 0 0 0 1px var(--fl-brand) !important;
+}
+
+/* Dash Dropdown – override react-select styles */
+.fl-field .Select-control,
+.fl-field .Select--single > .Select-control {
+  height: 36px !important;
+  min-height: 36px !important;
+  border: 1px solid var(--fl-border-2) !important;
+  border-radius: var(--fl-r-s) !important;
+  font-size: 14px !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+
+.fl-field .Select-control:hover {
+  border-color: #8A8A8A !important;
+}
+
+.fl-field .Select-value,
+.fl-field .Select-placeholder {
+  line-height: 34px !important;
+}
+
+.fl-field .Select-arrow-zone {
+  line-height: 36px !important;
+}
+
+.fl-field .Select-menu-outer {
+  border: 1px solid var(--fl-border) !important;
+  border-radius: var(--fl-r-s) !important;
+  box-shadow: var(--fl-shadow-8) !important;
+  overflow: hidden !important;
+}
+
+.fl-field .VirtualizedSelectFocusedOption,
+.fl-field .Select-option.is-focused {
+  background: var(--fl-brand-light) !important;
+  color: var(--fl-brand) !important;
+}
+
+.fl-field .Select-option.is-selected {
+  background: var(--fl-brand) !important;
+  color: #fff !important;
+}
+
+/* Config grid */
+.fl-config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.fl-config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fl-config-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fl-text-2);
+}
+
+/* ══════════════════════════════════
+   BUTTONS
+══════════════════════════════════ */
+.fl-btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Base button */
+button {
+  font-family: var(--fl-font) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  height: 36px !important;
+  padding: 0 18px !important;
+  border-radius: var(--fl-r-s) !important;
+  cursor: pointer !important;
+  border: 1px solid transparent !important;
+  transition: background 0.1s, border-color 0.1s, box-shadow 0.1s !important;
+  white-space: nowrap !important;
+  letter-spacing: 0.01em !important;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--fl-brand) !important;
+  outline-offset: 2px !important;
+}
+
+/* Primary */
+.fl-btn-primary {
+  background: var(--fl-brand) !important;
+  color: #fff !important;
+  border-color: var(--fl-brand) !important;
+  box-shadow: var(--fl-shadow-2) !important;
+}
+.fl-btn-primary:hover:not(:disabled) {
+  background: var(--fl-brand-hover) !important;
+  border-color: var(--fl-brand-hover) !important;
+}
+.fl-btn-primary:active:not(:disabled) {
+  background: var(--fl-brand-pressed) !important;
+}
+.fl-btn-primary:disabled {
+  background: var(--fl-text-disabled) !important;
+  border-color: var(--fl-text-disabled) !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* Secondary (outline) */
+.fl-btn-secondary {
+  background: transparent !important;
+  color: var(--fl-brand) !important;
+  border-color: var(--fl-brand) !important;
+}
+.fl-btn-secondary:hover:not(:disabled) {
+  background: var(--fl-brand-light) !important;
+}
+.fl-btn-secondary:disabled {
+  color: var(--fl-text-disabled) !important;
+  border-color: var(--fl-border) !important;
+  cursor: not-allowed !important;
+}
+
+/* Ghost (subtle) */
+.fl-btn-ghost {
+  background: transparent !important;
+  color: var(--fl-text-2) !important;
+  border-color: var(--fl-border-2) !important;
+}
+.fl-btn-ghost:hover:not(:disabled) {
+  background: #F0F0F0 !important;
+  color: var(--fl-text-1) !important;
+  border-color: #C0C0C0 !important;
+}
+
+/* Danger */
+.fl-btn-danger {
+  background: var(--fl-error) !important;
+  color: #fff !important;
+  border-color: var(--fl-error) !important;
+}
+.fl-btn-danger:hover:not(:disabled) {
+  background: #A0091A !important;
+}
+
+/* ══════════════════════════════════
+   STATUS BADGES
+══════════════════════════════════ */
+.fl-badge-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fl-success);
+  background: var(--fl-success-bg);
+  border: 1px solid var(--fl-success-border);
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin-bottom: 16px;
+}
+
+.fl-badge-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fl-warning);
+  background: var(--fl-warning-bg);
+  border: 1px solid #F9C97C;
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin-bottom: 16px;
+}
+
+/* ══════════════════════════════════
+   ERROR AREA
+══════════════════════════════════ */
+.fl-error-wrap {
+  color: var(--fl-error);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 0;
+}
+
+/* ══════════════════════════════════
+   SUMMARY / METRICS
+══════════════════════════════════ */
+.fl-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.fl-metric-card {
+  background: var(--fl-brand-light);
+  border: 1px solid var(--fl-brand-border);
+  border-radius: var(--fl-r-m);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.fl-metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--fl-brand);
+  border-radius: var(--fl-r-s) 0 0 var(--fl-r-s);
+}
+
+.fl-metric-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fl-brand);
+  margin-bottom: 6px;
+}
+
+.fl-metric-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0C3B5E;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.fl-metric-note {
+  font-size: 11px;
+  color: var(--fl-text-2);
+  margin-top: 5px;
+}
+
+.fl-ibc-note {
+  font-size: 12px;
+  color: var(--fl-text-2);
+  background: var(--fl-surface-alt);
+  border-radius: var(--fl-r-s);
+  padding: 7px 12px;
+  margin-bottom: 16px;
+  border-left: 3px solid var(--fl-brand);
+}
+
+.fl-results-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fl-text-2);
+  margin-bottom: 10px;
+}
+
+/* ══════════════════════════════════
+   SAVE STATUS MESSAGE
+══════════════════════════════════ */
+.fl-save-status {
+  font-size: 13px;
+  color: var(--fl-text-2);
+  align-self: center;
+  font-style: italic;
+}
+
+/* ══════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════ */
+@media (max-width: 640px) {
+  .fl-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .fl-config-grid {
+    grid-template-columns: 1fr;
+  }
+  .fl-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  .fl-content {
+    margin: 16px auto 32px;
+    padding: 0 12px;
+  }
+}

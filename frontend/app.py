@@ -163,10 +163,11 @@ def _money(value: int) -> str:
 
 def _config_input(label: str, input_id: str, value: float | int, step: str = "any") -> html.Div:
     return html.Div(
-        [
-            html.Label(label),
-            dcc.Input(id=input_id, type="number", value=value, step=step, style={"width": "100%"}),
-        ]
+        className="fl-config-field",
+        children=[
+            html.Label(label, className="fl-config-label"),
+            dcc.Input(id=input_id, type="number", value=value, step=step, className="fl-input"),
+        ],
     )
 
 
@@ -174,209 +175,211 @@ app = Dash(__name__)
 app.title = "Calculadora Laboral Colombia"
 
 app.layout = html.Div(
-    style={"maxWidth": "920px", "margin": "30px auto", "fontFamily": "Segoe UI, sans-serif"},
+    className="fl-page",
     children=[
         dcc.Store(id="current-config-store", data=CURRENT_FORM_VALUES),
         dcc.Store(id="baseline-config-store", data=BASELINE_FORM_VALUES),
-            html.H2("Calculadora Laboral Colombia"),
-        html.Div(
-            style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "12px"},
+
+        # ── Header ──────────────────────────────────────────────────────────
+        html.Header(
+            className="fl-header",
             children=[
-                html.Div([html.Label("Salario mensual"), dcc.Input(id="salary", type="number", value=3000000)]),
+                html.Span("💼", className="fl-header-icon"),
+                html.H1("Calculadora Laboral", className="fl-header-title"),
+                html.Span(className="fl-header-divider"),
+                html.P("Colombia · 2026", className="fl-header-subtitle"),
+            ],
+        ),
+
+        # ── Main content ─────────────────────────────────────────────────────
+        html.Main(
+            className="fl-content",
+            children=[
+
+                # Input card
                 html.Div(
-                    [
-                        html.Label("Tipo de salario"),
-                        dcc.Dropdown(
-                            id="salary-type",
-                            options=[
-                                {"label": "Ordinario", "value": SalaryType.ORDINARY.value},
-                                {"label": "Integral", "value": SalaryType.INTEGRAL.value},
+                    className="fl-card",
+                    children=[
+                        html.H2("Nueva liquidación", className="fl-card-title"),
+                        html.Div(
+                            className="fl-form-grid",
+                            children=[
+                                html.Div(
+                                    className="fl-field",
+                                    children=[
+                                        html.Label("Salario mensual", className="fl-label"),
+                                        dcc.Input(
+                                            id="salary",
+                                            type="number",
+                                            value=3000000,
+                                            className="fl-input",
+                                        ),
+                                    ],
+                                ),
+                                html.Div(
+                                    className="fl-field",
+                                    children=[
+                                        html.Label("Tipo de salario", className="fl-label"),
+                                        dcc.Dropdown(
+                                            id="salary-type",
+                                            options=[
+                                                {"label": "Ordinario", "value": SalaryType.ORDINARY.value},
+                                                {"label": "Integral", "value": SalaryType.INTEGRAL.value},
+                                            ],
+                                            value=SalaryType.ORDINARY.value,
+                                            clearable=False,
+                                        ),
+                                    ],
+                                ),
+                                html.Div(
+                                    className="fl-field",
+                                    children=[
+                                        html.Label("Nivel de riesgo ARL", className="fl-label"),
+                                        dcc.Dropdown(
+                                            id="risk-level",
+                                            options=[{"label": f"Nivel {i}", "value": i} for i in range(1, 6)],
+                                            value=1,
+                                            clearable=False,
+                                        ),
+                                    ],
+                                ),
                             ],
-                            value=SalaryType.ORDINARY.value,
-                            clearable=False,
                         ),
-                    ]
-                ),
-                html.Div(
-                    [
-                        html.Label("Nivel de riesgo ARL"),
-                        dcc.Dropdown(
-                            id="risk-level",
-                            options=[{"label": f"Nivel {i}", "value": i} for i in range(1, 6)],
-                            value=1,
-                            clearable=False,
-                        ),
-                    ]
-                ),
-            ],
-        ),
-        html.Div(
-            style={"display": "flex", "gap": "12px", "marginTop": "16px"},
-            children=[
-                html.Button("Calcular", id="calculate", n_clicks=0),
-                html.Button("Configuracion", id="toggle-config", n_clicks=0),
-            ],
-        ),
-        html.Div(
-            id="config-panel",
-            style={"display": "none", "border": "1px solid #ddd", "padding": "12px", "marginTop": "12px"},
-            children=[
-                html.H4("Configuracion 2026"),
-                html.P("Ajusta valores para simular cambios normativos en la calculadora."),
-                html.Div(id="config-dirty-indicator", style={"fontWeight": "600", "marginBottom": "8px"}),
-                html.Div(
-                    style={"display": "grid", "gridTemplateColumns": "1fr 1fr", "gap": "10px"},
-                    children=[
-                        _config_input("SMMLV", "cfg-smmlv", CURRENT_FORM_VALUES["cfg-smmlv"], step="1"),
-                        _config_input(
-                            "Subsidio transporte",
-                            "cfg-transport-subsidy",
-                            CURRENT_FORM_VALUES["cfg-transport-subsidy"],
-                            step="1",
-                        ),
-                        _config_input(
-                            "Salud empresa (%)",
-                            "cfg-health-rate",
-                            CURRENT_FORM_VALUES["cfg-health-rate"],
-                        ),
-                        _config_input(
-                            "Pension empresa (%)",
-                            "cfg-pension-rate",
-                            CURRENT_FORM_VALUES["cfg-pension-rate"],
-                        ),
-                        _config_input(
-                            "ARL nivel 1 (%)",
-                            "cfg-arl-1",
-                            CURRENT_FORM_VALUES["cfg-arl-1"],
-                        ),
-                        _config_input(
-                            "ARL nivel 2 (%)",
-                            "cfg-arl-2",
-                            CURRENT_FORM_VALUES["cfg-arl-2"],
-                        ),
-                        _config_input(
-                            "ARL nivel 3 (%)",
-                            "cfg-arl-3",
-                            CURRENT_FORM_VALUES["cfg-arl-3"],
-                        ),
-                        _config_input(
-                            "ARL nivel 4 (%)",
-                            "cfg-arl-4",
-                            CURRENT_FORM_VALUES["cfg-arl-4"],
-                        ),
-                        _config_input(
-                            "ARL nivel 5 (%)",
-                            "cfg-arl-5",
-                            CURRENT_FORM_VALUES["cfg-arl-5"],
-                        ),
-                        _config_input(
-                            "SENA (%)",
-                            "cfg-sena-rate",
-                            CURRENT_FORM_VALUES["cfg-sena-rate"],
-                        ),
-                        _config_input(
-                            "ICBF (%)",
-                            "cfg-icbf-rate",
-                            CURRENT_FORM_VALUES["cfg-icbf-rate"],
-                        ),
-                        _config_input(
-                            "Caja compensacion (%)",
-                            "cfg-comp-rate",
-                            CURRENT_FORM_VALUES["cfg-comp-rate"],
-                        ),
-                        _config_input(
-                            "Prima provision (%)",
-                            "cfg-prima-rate",
-                            CURRENT_FORM_VALUES["cfg-prima-rate"],
-                        ),
-                        _config_input(
-                            "Cesantias provision (%)",
-                            "cfg-cesantias-rate",
-                            CURRENT_FORM_VALUES["cfg-cesantias-rate"],
-                        ),
-                        _config_input(
-                            "Interes cesantias provision (%)",
-                            "cfg-ces-int-rate",
-                            CURRENT_FORM_VALUES["cfg-ces-int-rate"],
-                        ),
-                        _config_input(
-                            "Vacaciones provision (%)",
-                            "cfg-vac-rate",
-                            CURRENT_FORM_VALUES["cfg-vac-rate"],
-                        ),
-                        _config_input(
-                            "Integral minimo (SMMLV)",
-                            "cfg-integral-min-smmlv",
-                            CURRENT_FORM_VALUES["cfg-integral-min-smmlv"],
-                            step="1",
-                        ),
-                        _config_input(
-                            "Factor base integral",
-                            "cfg-integral-base-factor",
-                            CURRENT_FORM_VALUES["cfg-integral-base-factor"],
-                        ),
-                        _config_input(
-                            "Beneficios adicionales integral (%)",
-                            "cfg-integral-additional-benefits-rate",
-                            CURRENT_FORM_VALUES["cfg-integral-additional-benefits-rate"],
-                        ),
-                        _config_input(
-                            "Umbral exoneracion (SMMLV)",
-                            "cfg-exoneration-threshold",
-                            CURRENT_FORM_VALUES["cfg-exoneration-threshold"],
-                            step="1",
-                        ),
-                        _config_input(
-                            "Tope IBC seguridad social (SMMLV)",
-                            "cfg-security-cap",
-                            CURRENT_FORM_VALUES["cfg-security-cap"],
-                            step="1",
+                        html.Div(
+                            className="fl-btn-row",
+                            children=[
+                                html.Button("Calcular", id="calculate", n_clicks=0, className="fl-btn-primary"),
+                                html.Button("⚙ Configuración", id="toggle-config", n_clicks=0, className="fl-btn-ghost"),
+                            ],
                         ),
                     ],
                 ),
+
+                # Config panel
                 html.Div(
-                    style={"display": "flex", "gap": "10px", "marginTop": "12px"},
+                    id="config-panel",
+                    className="fl-card",
+                    style={"display": "none"},
                     children=[
-                        html.Button("Guardar configuracion", id="save-config", n_clicks=0, disabled=True),
-                        html.Button("Cancelar cambios", id="cancel-config-changes", n_clicks=0, disabled=True),
-                        html.Button("Restaurar valores por defecto", id="restore-default-config", n_clicks=0),
-                        html.Button(
-                            "Confirmar guardado",
-                            id="confirm-save-config",
-                            n_clicks=0,
-                            style={"display": "none", "backgroundColor": "#d32f2f", "color": "white"},
+                        html.H2("Configuración 2026", className="fl-card-title"),
+                        html.P(
+                            "Ajusta valores para simular cambios normativos en la calculadora.",
+                            className="fl-card-subtitle",
                         ),
-                        html.Div(id="save-config-status"),
+                        html.Div(id="config-dirty-indicator"),
+                        html.Div(
+                            className="fl-config-grid",
+                            children=[
+                                _config_input("SMMLV", "cfg-smmlv", CURRENT_FORM_VALUES["cfg-smmlv"], step="1"),
+                                _config_input("Subsidio transporte", "cfg-transport-subsidy", CURRENT_FORM_VALUES["cfg-transport-subsidy"], step="1"),
+                                _config_input("Salud empresa (%)", "cfg-health-rate", CURRENT_FORM_VALUES["cfg-health-rate"]),
+                                _config_input("Pensión empresa (%)", "cfg-pension-rate", CURRENT_FORM_VALUES["cfg-pension-rate"]),
+                                _config_input("ARL nivel 1 (%)", "cfg-arl-1", CURRENT_FORM_VALUES["cfg-arl-1"]),
+                                _config_input("ARL nivel 2 (%)", "cfg-arl-2", CURRENT_FORM_VALUES["cfg-arl-2"]),
+                                _config_input("ARL nivel 3 (%)", "cfg-arl-3", CURRENT_FORM_VALUES["cfg-arl-3"]),
+                                _config_input("ARL nivel 4 (%)", "cfg-arl-4", CURRENT_FORM_VALUES["cfg-arl-4"]),
+                                _config_input("ARL nivel 5 (%)", "cfg-arl-5", CURRENT_FORM_VALUES["cfg-arl-5"]),
+                                _config_input("SENA (%)", "cfg-sena-rate", CURRENT_FORM_VALUES["cfg-sena-rate"]),
+                                _config_input("ICBF (%)", "cfg-icbf-rate", CURRENT_FORM_VALUES["cfg-icbf-rate"]),
+                                _config_input("Caja compensación (%)", "cfg-comp-rate", CURRENT_FORM_VALUES["cfg-comp-rate"]),
+                                _config_input("Prima provisión (%)", "cfg-prima-rate", CURRENT_FORM_VALUES["cfg-prima-rate"]),
+                                _config_input("Cesantías provisión (%)", "cfg-cesantias-rate", CURRENT_FORM_VALUES["cfg-cesantias-rate"]),
+                                _config_input("Interés cesantías (%)", "cfg-ces-int-rate", CURRENT_FORM_VALUES["cfg-ces-int-rate"]),
+                                _config_input("Vacaciones provisión (%)", "cfg-vac-rate", CURRENT_FORM_VALUES["cfg-vac-rate"]),
+                                _config_input("Integral mínimo (SMMLV)", "cfg-integral-min-smmlv", CURRENT_FORM_VALUES["cfg-integral-min-smmlv"], step="1"),
+                                _config_input("Factor base integral", "cfg-integral-base-factor", CURRENT_FORM_VALUES["cfg-integral-base-factor"]),
+                                _config_input("Beneficios adicionales integral (%)", "cfg-integral-additional-benefits-rate", CURRENT_FORM_VALUES["cfg-integral-additional-benefits-rate"]),
+                                _config_input("Umbral exoneración (SMMLV)", "cfg-exoneration-threshold", CURRENT_FORM_VALUES["cfg-exoneration-threshold"], step="1"),
+                                _config_input("Tope IBC seg. social (SMMLV)", "cfg-security-cap", CURRENT_FORM_VALUES["cfg-security-cap"], step="1"),
+                            ],
+                        ),
+                        html.Div(
+                            className="fl-btn-row",
+                            children=[
+                                html.Button("Guardar configuración", id="save-config", n_clicks=0, disabled=True, className="fl-btn-primary"),
+                                html.Button("Cancelar cambios", id="cancel-config-changes", n_clicks=0, disabled=True, className="fl-btn-secondary"),
+                                html.Button("Restaurar valores por defecto", id="restore-default-config", n_clicks=0, className="fl-btn-ghost"),
+                                html.Button(
+                                    "Confirmar guardado",
+                                    id="confirm-save-config",
+                                    n_clicks=0,
+                                    className="fl-btn-danger",
+                                    style={"display": "none"},
+                                ),
+                                html.Div(id="save-config-status", className="fl-save-status"),
+                            ],
+                        ),
                     ],
                 ),
-            ],
-        ),
-        html.Div(id="error", style={"marginTop": "16px", "color": "#b00020"}),
-        html.H3("Resultado"),
-        html.Div(id="summary"),
-        dash_table.DataTable(
-            id="table",
-            columns=[
-                {"name": "Concepto", "id": "concept"},
-                {"name": "Valor", "id": "value"},
-            ],
-            data=[],
-            style_table={"marginTop": "10px"},
-            style_cell={"textAlign": "left"},
-            style_data_conditional=[
-                {
-                    "if": {
-                        "filter_query": '{concept} = "Seguridad Social" || {concept} = "Parafiscales" || {concept} = "Prestaciones Sociales (Provisión)"'
-                    },
-                    "fontWeight": "bold",
-                    "backgroundColor": "#e8eaf6",
-                    "color": "#1a237e",
-                },
-                {
-                    "if": {"filter_query": '{concept} = "TOTAL MENSUAL"'},
-                    "fontWeight": "bold",
-                    "backgroundColor": "#e8f5e9",
-                },
+
+                # Error area
+                html.Div(id="error", className="fl-error-wrap"),
+
+                # Results card
+                html.Div(
+                    className="fl-card",
+                    children=[
+                        html.H2("Resultado", className="fl-card-title"),
+                        html.Div(id="summary"),
+                        dash_table.DataTable(
+                            id="table",
+                            columns=[
+                                {"name": "Concepto", "id": "concept"},
+                                {"name": "Valor", "id": "value"},
+                            ],
+                            data=[],
+                            style_table={
+                                "borderRadius": "8px",
+                                "overflow": "hidden",
+                                "border": "1px solid #E0E0E0",
+                            },
+                            style_header={
+                                "backgroundColor": "#F5F5F5",
+                                "fontFamily": "'Segoe UI Variable', 'Segoe UI', sans-serif",
+                                "fontWeight": "700",
+                                "fontSize": "11px",
+                                "textTransform": "uppercase",
+                                "letterSpacing": "0.07em",
+                                "color": "#616161",
+                                "borderBottom": "2px solid #E0E0E0",
+                                "padding": "10px 16px",
+                            },
+                            style_cell={
+                                "textAlign": "left",
+                                "padding": "10px 16px",
+                                "fontSize": "14px",
+                                "color": "#242424",
+                                "fontFamily": "'Segoe UI Variable', 'Segoe UI', sans-serif",
+                                "border": "none",
+                                "borderBottom": "1px solid #F0F0F0",
+                            },
+                            style_data_conditional=[
+                                {
+                                    "if": {
+                                        "filter_query": '{concept} = "Seguridad Social" || {concept} = "Parafiscales" || {concept} = "Prestaciones Sociales (Provisión)"'
+                                    },
+                                    "fontWeight": "700",
+                                    "backgroundColor": "#EBF3FC",
+                                    "color": "#0C3B5E",
+                                    "fontSize": "11px",
+                                    "textTransform": "uppercase",
+                                    "letterSpacing": "0.05em",
+                                },
+                                {
+                                    "if": {"filter_query": '{concept} = "TOTAL MENSUAL"'},
+                                    "fontWeight": "700",
+                                    "backgroundColor": "#F1FAF1",
+                                    "color": "#107C10",
+                                    "fontSize": "15px",
+                                },
+                                {
+                                    "if": {"row_index": "odd"},
+                                    "backgroundColor": "#FAFAFA",
+                                },
+                            ],
+                        ),
+                    ],
+                ),
             ],
         ),
     ],
@@ -389,8 +392,8 @@ app.layout = html.Div(
 )
 def toggle_config_panel(n_clicks: int):
     if n_clicks and n_clicks % 2 == 1:
-        return {"display": "block", "border": "1px solid #ddd", "padding": "12px", "marginTop": "12px"}
-    return {"display": "none", "border": "1px solid #ddd", "padding": "12px", "marginTop": "12px"}
+        return {"display": "block"}
+    return {"display": "none"}
 
 
 @app.callback(
@@ -406,14 +409,24 @@ def toggle_config_actions(current_config: dict[str, float | int], *form_values):
     has_changes = current_form_values != current_config
     if has_changes:
         return (
-            "Tienes cambios sin guardar",
-            {"fontWeight": "600", "marginBottom": "8px", "color": "#b00020"},
+            "⚠ Tienes cambios sin guardar",
+            {
+                "fontWeight": "600", "fontSize": "12px", "color": "#BC4B09",
+                "background": "#FFF4CE", "border": "1px solid #F9C97C",
+                "padding": "3px 10px", "borderRadius": "99px",
+                "display": "inline-flex", "alignItems": "center", "marginBottom": "16px",
+            },
             False,
             False,
         )
     return (
-        "Configuracion al dia",
-        {"fontWeight": "600", "marginBottom": "8px", "color": "#2e7d32"},
+        "✓ Configuración al día",
+        {
+            "fontWeight": "600", "fontSize": "12px", "color": "#107C10",
+            "background": "#F1FAF1", "border": "1px solid #A7D7A8",
+            "padding": "3px 10px", "borderRadius": "99px",
+            "display": "inline-flex", "alignItems": "center", "marginBottom": "16px",
+        },
         True,
         True,
     )
@@ -438,7 +451,7 @@ def reset_config_form(
     baseline_config: dict[str, float | int],
 ):
     del cancel_clicks, restore_clicks
-    hidden_confirm_style = {"display": "none", "backgroundColor": "#d32f2f", "color": "white"}
+    hidden_confirm_style = {"display": "none"}
     trigger_id = ctx.triggered_id
 
     if trigger_id == "cancel-config-changes":
@@ -464,8 +477,8 @@ def save_config(
     current_config: dict[str, float | int],
     *form_values,
 ):
-    hidden_confirm_style = {"display": "none", "backgroundColor": "#d32f2f", "color": "white"}
-    visible_confirm_style = {"display": "inline-block", "backgroundColor": "#d32f2f", "color": "white"}
+    hidden_confirm_style = {"display": "none"}
+    visible_confirm_style = {}
     form_values_dict = _form_values_from_args(form_values)
     has_changes = form_values_dict != current_config
 
@@ -518,19 +531,38 @@ def on_calculate(n_clicks: int, salary: int, salary_type: str, risk_level: int):
     except Exception as error:  # pylint: disable=broad-except
         return str(error), "", []
 
-    summary = html.Div(
-        [
-            html.P(f"Costo mensual empresa: {_money(result.monthly_total_cost)}"),
-            html.P(f"Costo anual empresa: {_money(result.annual_total_cost)}"),
-            html.P(
-                "IBC topado a 25 SMMLV"
-                f" ({_money(result.social_security['contribution_cap'])})."
-                if result.social_security.get("raw_contribution_base", 0)
-                > result.social_security.get("contribution_base", 0)
-                else f"IBC usado: {_money(result.social_security['contribution_base'])}"
-            ),
-        ]
+    ibc_text = (
+        f"⚡ IBC topado a 25 SMMLV ({_money(result.social_security['contribution_cap'])})"
+        if result.social_security.get("raw_contribution_base", 0)
+        > result.social_security.get("contribution_base", 0)
+        else f"ℹ IBC utilizado: {_money(result.social_security['contribution_base'])}"
     )
+
+    summary = html.Div([
+        html.Div(
+            className="fl-metrics-grid",
+            children=[
+                html.Div(
+                    className="fl-metric-card",
+                    children=[
+                        html.Div("Costo Mensual", className="fl-metric-label"),
+                        html.Div(_money(result.monthly_total_cost), className="fl-metric-value"),
+                        html.Div("Costo total para el empleador", className="fl-metric-note"),
+                    ],
+                ),
+                html.Div(
+                    className="fl-metric-card",
+                    children=[
+                        html.Div("Costo Anual", className="fl-metric-label"),
+                        html.Div(_money(result.annual_total_cost), className="fl-metric-value"),
+                        html.Div("Proyección estimada a 12 meses", className="fl-metric-note"),
+                    ],
+                ),
+            ],
+        ),
+        html.Div(ibc_text, className="fl-ibc-note"),
+        html.Div("Detalle de costos", className="fl-results-title"),
+    ])
 
     def _row(concept: str, amount: int | float) -> dict | None:
         return {"concept": concept, "value": _money(amount)} if amount else None
