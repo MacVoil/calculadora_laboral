@@ -113,6 +113,19 @@ body {
   white-space: nowrap;
 }
 
+.fl-header-mode-pill {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #0C3B5E;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
 /* ══════════════════════════════════
    CONTENT WRAPPER
 ══════════════════════════════════ */
@@ -473,9 +486,54 @@ button:focus-visible {
 }
 
 /* ══════════════════════════════════
+   TOP TABS (Fluent 2 style)
+══════════════════════════════════ */
+.fl-tabs-parent {
+  display: flex;
+}
+
+.fl-tabs {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--fl-border);
+}
+
+.fl-tab {
+  border: 1px solid transparent !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: var(--fl-r-s) var(--fl-r-s) 0 0 !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--fl-text-2) !important;
+  background: transparent !important;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.fl-tab:hover {
+  background: var(--fl-surface-alt) !important;
+  color: var(--fl-text-1) !important;
+}
+
+.fl-tab-selected {
+  color: var(--fl-brand) !important;
+  background: var(--fl-brand-light) !important;
+  border: 1px solid var(--fl-brand-border) !important;
+  border-bottom: 2px solid var(--fl-brand) !important;
+}
+
+/* ══════════════════════════════════
    RESPONSIVE
 ══════════════════════════════════ */
 @media (max-width: 640px) {
+  .fl-header {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .fl-header-mode-pill {
+    display: none;
+  }
   .fl-form-grid {
     grid-template-columns: 1fr;
   }
@@ -488,5 +546,16 @@ button:focus-visible {
   .fl-content {
     margin: 16px auto 32px;
     padding: 0 12px;
+  }
+  .fl-tabs {
+    flex-direction: column;
+    border-bottom: none;
+  }
+  .fl-tab {
+    border-radius: var(--fl-r-s) !important;
+    border: 1px solid var(--fl-border) !important;
+  }
+  .fl-tab-selected {
+    border: 1px solid var(--fl-brand-border) !important;
   }
 }
